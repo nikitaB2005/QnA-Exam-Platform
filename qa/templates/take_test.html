@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ test.name }} - Q&A Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .test-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .test-name {
+            font-size: 2rem;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-description {
+            color: #718096;
+            margin-bottom: 1rem;
+        }
+
+        .test-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .question-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .question-type-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-mcq {
+            background: #ffeef8;
+            color: #f5576c;
+        }
+
+        .badge-text {
+            background: #e7f3ff;
+            color: #667eea;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-description {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .mcq-option {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .mcq-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .mcq-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .mcq-option.selected {
+            background: #e7f3ff;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .answer-saved {
+            background: #d4edda;
+            color: #155724;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            border-left: 4px solid #28a745;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: white;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'home' %}" class="back-link">← Back to Tests</a>
+
+        <!-- Test Header -->
+        <div class="test-header">
+            <h1 class="test-name">{{ test.name }}</h1>
+            <p class="test-description">{{ test.description }}</p>
+            <div class="test-meta">
+                <div class="meta-item">⏰ Duration: {{ test.duration_minutes }} minutes</div>
+                <div class="meta-item">❓ Questions: {{ questions|length }}</div>
+                <div class="meta-item">📅 Ends: {{ test.end_time|date:"M d, Y H:i" }}</div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Questions -->
+        {% for q in questions %}
+        <div class="question-card">
+            <span class="question-number">Question {{ forloop.counter }}</span>
+            <span class="question-type-badge {% if q.question_type == 'MCQ' %}badge-mcq{% else %}badge-text{% endif %}">
+                {% if q.question_type == 'MCQ' %}✓ Multiple Choice{% else %}📝 Text{% endif %}
+            </span>
+            <h3 class="question-title">{{ q.title }}</h3>
+            <p class="question-description">{{ q.description }}</p>
+
+            {% with user_answer="" %}
+                {% for answer in q.answers.all %}
+                    {% if answer.user == user %}
+                        {% with user_answer=answer.answer_text %}{% endwith %}
+                    {% endif %}
+                {% endfor %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ q.id }}">
+                    
+                    {% if q.question_type == 'MCQ' %}
+                        <!-- MCQ Options -->
+                        <div class="mcq-options">
+                            <label class="mcq-option {% if user_answer == 'A' %}selected{% endif %}" onclick="selectOption(this, '{{ q.id }}', 'A')">
+                                <input type="radio" name="answer" value="A" {% if user_answer == 'A' %}checked{% endif %} required>
+                                <span><strong>A.</strong> {{ q.option_a }}</span>
+                            </label>
+                            <label class="mcq-option {% if user_answer == 'B' %}selected{% endif %}" onclick="selectOption(this, '{{ q.id }}', 'B')">
+                                <input type="radio" name="answer" value="B" {% if user_answer == 'B' %}checked{% endif %} required>
+                                <span><strong>B.</strong> {{ q.option_b }}</span>
+                            </label>
+                            <label class="mcq-option {% if user_answer == 'C' %}selected{% endif %}" onclick="selectOption(this, '{{ q.id }}', 'C')">
+                                <input type="radio" name="answer" value="C" {% if user_answer == 'C' %}checked{% endif %} required>
+                                <span><strong>C.</strong> {{ q.option_c }}</span>
+                            </label>
+                            <label class="mcq-option {% if user_answer == 'D' %}selected{% endif %}" onclick="selectOption(this, '{{ q.id }}', 'D')">
+                                <input type="radio" name="answer" value="D" {% if user_answer == 'D' %}checked{% endif %} required>
+                                <span><strong>D.</strong> {{ q.option_d }}</span>
+                            </label>
+                        </div>
+                    {% else %}
+                        <!-- Text Answer -->
+                        <textarea name="answer" placeholder="Type your answer here..." required>{{ user_answer }}</textarea>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">💾 Save Answer</button>
+                    
+                    {% if user_answer %}
+                    <div class="answer-saved">✅ Your answer has been saved!</div>
+                    {% endif %}
+                </form>
+            {% endwith %}
+        </div>
+        {% empty %}
+        <div class="question-card" style="text-align: center;">
+            <p style="color: #718096;">No questions in this test yet.</p>
+        </div>
+        {% endfor %}
+
+        <!-- Final Submit -->
+        {% if questions %}
+        <div class="submit-section">
+            <h3 style="margin-bottom: 1rem; color: #2d3748;">Ready to Submit?</h3>
+            <p style="color: #718096; margin-bottom: 1.5rem;">Make sure you have answered all questions before submitting.</p>
+            <form method="post" onsubmit="return confirm('Are you sure you want to submit the test? You cannot change your answers after submission.');">
+                {% csrf_token %}
+                <input type="hidden" name="final_submit" value="1">
+                <button type="submit" class="btn btn-success">🎉 Submit Test</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function selectOption(element, questionId, option) {
+            // Remove selected class from all options in this question
+            const options = element.closest('.mcq-options').querySelectorAll('.mcq-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            element.classList.add('selected');
+        }
+    </script>
+</body>
+</html>

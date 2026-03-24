@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Q&A Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1.25rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .stat-icon.questions {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-icon.answers {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-icon.users {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-icon.completed {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+        
+        /* Completed Students Table */
+        .completed-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .completed-table thead tr {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .completed-table th,
+        .completed-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .completed-table tbody tr {
+            transition: background-color 0.3s ease;
+        }
+        
+        .completed-table tbody tr:hover {
+            background-color: #f7fafc;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        /* Messages */
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert::before {
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-success::before {
+            content: '✓';
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-error::before {
+            content: '✕';
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Panel */
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            color: #2d3748;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2d3748;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #2d3748;
+        }
+
+        /* Questions List */
+        .questions-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .question-item {
+            background: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .question-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            color: #2d3748;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            padding: 0.4rem 0.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn.delete {
+            background: #fee;
+            color: #dc3545;
+        }
+
+        .icon-btn.delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .icon-btn.view {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .icon-btn.view:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .question-meta {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-desc {
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .answer-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Answers in Modal */
+        .answers-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .answers-header {
+            font-size: 1.1rem;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .answer-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid #667eea;
+        }
+
+        .answer-user {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .answer-text {
+            color: #4a5568;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .answer-date {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-top: 0.4rem;
+        }
+
+        /* Users Table */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background: #f8fafc;
+            color: #2d3748;
+            font-weight: 600;
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .users-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+
+        .users-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .user-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .user-badge.admin {
+            background: #fee;
+            color: #dc3545;
+        }
+
+        .user-badge.staff {
+            background: #ffeaa7;
+            color: #856404;
+        }
+
+        .user-badge.user {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .panel {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <div class="nav-brand">
+            <span>🛡️</span>
+            Admin Dashboard
+        </div>
+        <div class="nav-right">
+            <a href="{% url 'home' %}" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.6rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 500; margin-right: 1rem; transition: transform 0.3s ease;">
+                🏠 Home
+            </a>
+            <div class="admin-info">
+                <div class="admin-avatar">👤</div>
+                <span>{{ request.user.username }}</span>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon questions">📝</div>
+                <div class="stat-info">
+                    <h3>{{ total_tests }}</h3>
+                    <p>Total Tests</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon questions">❓</div>
+                <div class="stat-info">
+                    <h3>{{ total_questions }}</h3>
+                    <p>Total Questions</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon answers">💬</div>
+                <div class="stat-info">
+                    <h3>{{ total_answers }}</h3>
+                    <p>Total Answers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon users">👥</div>
+                <div class="stat-info">
+                    <h3>{{ total_users }}</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">✅</div>
+                <div class="stat-info">
+                    <h3>{{ completed_students|length }}</h3>
+                    <p>Completed Tests</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tests Management Section -->
+        <div class="panel" style="margin-bottom: 2rem;">
+            <div class="panel-header">
+                <h2 class="panel-title">📝 All Tests</h2>
+                <button class="btn btn-primary" onclick="openAddTestModal()">
+                    ➕ Create New Test
+                </button>
+            </div>
+            <div style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Duration</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Submissions</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in tests %}
+                        <tr>
+                            <td style="font-weight: 600; color: #2d3748;">{{ test.name }}</td>
+                            <td>{{ test.start_time|date:"M d, Y H:i" }}</td>
+                            <td>{{ test.end_time|date:"M d, Y H:i" }}</td>
+                            <td>{{ test.duration_minutes }} min</td>
+                            <td>{{ test.questions.count }}</td>
+                            <td>
+                                {% if test.is_available %}
+                                <span class="user-badge" style="background: #48bb78; color: white;">🟢 Active</span>
+                                {% elif test.is_upcoming %}
+                                <span class="user-badge" style="background: #f59e0b; color: white;">🟡 Upcoming</span>
+                                {% else %}
+                                <span class="user-badge" style="background: #cbd5e0; color: #4a5568;">⚫ Expired</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test.submissions.count }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'delete_test' test.id %}" style="display: inline;" onsubmit="return confirm('⚠️ Delete this test? This will also delete all associated questions and submissions!');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="icon-btn delete">🗑️ Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: #718096; padding: 2rem;">
+                                No tests created yet. Click "Create New Test" to add one!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Completed Students Section -->
+        {% if completed_students %}
+        <div class="panel" style="margin-bottom: 2rem;">
+            <div class="panel-header">
+                <h2 class="panel-title">✅ Students Who Completed Test</h2>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="completed-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Completed On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in completed_students %}
+                        <tr>
+                            <td style="font-weight: 600; color: #2d3748;">{{ submission.user.username }}</td>
+                            <td>{{ submission.user.email|default:"N/A" }}</td>
+                            <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
+                            <td><span class="status-badge">Completed</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Questions Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📋 All Questions</h2>
+                    <button class="btn btn-primary" onclick="openAddQuestionModal()">
+                        ➕ Add Question
+                    </button>
+                </div>
+                <div class="questions-list">
+                    {% for question in questions %}
+                    <div class="question-item">
+                        <div class="question-header">
+                            <h3 class="question-title">
+                                {% if question.question_type == 'MCQ' %}
+                                <span style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.75rem; margin-right: 0.5rem;">MCQ</span>
+                                {% else %}
+                                <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.75rem; margin-right: 0.5rem;">TEXT</span>
+                                {% endif %}
+                                {{ question.title }}
+                            </h3>
+                            <div class="question-actions">
+                                <button class="icon-btn view" onclick="viewQuestion({{ question.id }})">👁️ View</button>
+                                <form method="POST" action="{% url 'delete_question' question.id %}" style="display: inline;" onsubmit="return confirm('Delete this question?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="icon-btn delete">🗑️ Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="question-meta">
+                            Posted by <strong>{{ question.user.username }}</strong> on {{ question.created_at|date:"M d, Y H:i" }}
+                        </div>
+                        <p class="question-desc">{{ question.description|truncatewords:20 }}</p>
+                        <span class="answer-count">💬 {{ question.answers.count }} Answers</span>
+                    </div>
+                    {% empty %}
+                    <p style="text-align: center; color: #718096; padding: 2rem;">No questions yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Users Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">👥 All Users</h2>
+                </div>
+                <div style="max-height: 600px; overflow-y: auto;">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.username }}</td>
+                                <td>
+                                    {% if user.is_superuser %}
+                                    <span class="user-badge admin">Admin</span>
+                                    {% elif user.is_staff %}
+                                    <span class="user-badge staff">Staff</span>
+                                    {% else %}
+                                    <span class="user-badge user">User</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Answers Section -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">📝 All User Submissions</h2>
+            </div>
+            <div style="max-height: 500px; overflow-y: auto;">
+                {% for question in questions %}
+                    {% if question.answers.all %}
+                    <div style="margin-bottom: 2rem;">
+                        <h3 style="color: #2d3748; font-size: 1.1rem; margin-bottom: 1rem;">
+                            Q: {{ question.title }}
+                        </h3>
+                        {% for answer in question.answers.all %}
+                        <div class="answer-item">
+                            <div class="answer-user">👤 {{ answer.user.username }}</div>
+                            <div class="answer-text">{{ answer.answer_text }}</div>
+                            <div class="answer-date">{{ answer.created_at|date:"M d, Y H:i" }}</div>
+                            <form method="POST" action="{% url 'delete_answer' answer.id %}" style="display: inline; margin-top: 0.5rem;" onsubmit="return confirm('Delete this answer?');">
+                                {% csrf_token %}
+                                <button type="submit" class="icon-btn delete" style="margin-top: 0.5rem;">🗑️ Delete</button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Question Modal -->
+    <div class="modal" id="addQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">➕ Add New Question</h3>
+                <span class="close-btn" onclick="closeAddQuestionModal()">✕</span>
+            </div>
+            <form method="POST" id="addQuestionForm">
+                {% csrf_token %}
+                <input type="hidden" name="create_question" value="1">
+                <div class="form-group">
+                    <label for="test_id">Assign to Test (Optional)</label>
+                    <select id="test_id" name="test_id" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <option value="">No Test (General Question)</option>
+                        {% for test in tests %}
+                        <option value="{{ test.id }}">{{ test.name }} - {{ test.start_time|date:"M d, Y" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="question_type">Question Type</label>
+                    <select id="question_type" name="question_type" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" required onchange="toggleQuestionType()">
+                        <option value="">Select Type</option>
+                        <option value="TEXT">Textual Question</option>
+                        <option value="MCQ">Multiple Choice Question (MCQ)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="title">Question Title</label>
+                    <input type="text" id="title" name="title" placeholder="Enter question title" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Question Description</label>
+                    <textarea id="description" name="description" placeholder="Enter detailed description" required></textarea>
+                </div>
+                
+                <!-- MCQ Options (Hidden by default) -->
+                <div id="mcqOptions" style="display: none;">
+                    <div class="form-group">
+                        <label for="option_a">Option A</label>
+                        <input type="text" id="option_a" name="option_a" placeholder="Enter option A">
+                    </div>
+                    <div class="form-group">
+                        <label for="option_b">Option B</label>
+                        <input type="text" id="option_b" name="option_b" placeholder="Enter option B">
+                    </div>
+                    <div class="form-group">
+                        <label for="option_c">Option C</label>
+                        <input type="text" id="option_c" name="option_c" placeholder="Enter option C">
+                    </div>
+                    <div class="form-group">
+                        <label for="option_d">Option D</label>
+                        <input type="text" id="option_d" name="option_d" placeholder="Enter option D">
+                    </div>
+                    <div class="form-group">
+                        <label for="correct_answer">Correct Answer</label>
+                        <select id="correct_answer" name="correct_answer" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                            <option value="">Select Correct Answer</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Question</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Test Modal -->
+    <div class="modal" id="addTestModal">
+        <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 Create New Test with Questions</h3>
+                <span class="close-btn" onclick="closeAddTestModal()">✕</span>
+            </div>
+            <form method="POST" id="addTestForm">
+                {% csrf_token %}
+                <input type="hidden" name="create_test" value="1">
+                
+                <h4 style="color: #667eea; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Test Information</h4>
+                
+                <div class="form-group">
+                    <label for="test_name">Test Name</label>
+                    <input type="text" id="test_name" name="test_name" placeholder="e.g., Mid-Term Exam 2026" required>
+                </div>
+                <div class="form-group">
+                    <label for="test_description">Test Description</label>
+                    <textarea id="test_description" name="test_description" placeholder="Brief description of the test" required style="min-height: 80px;"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="start_time">Start Time <span style="font-size: 0.85rem; color: #718096;">(Server Time: <span id="currentServerTime"></span>)</span></label>
+                        <input type="datetime-local" id="start_time" name="start_time" required style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <small style="color: #718096; font-size: 0.85rem;">ℹ️ Time is in your local timezone</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="end_time">End Time</label>
+                        <input type="datetime-local" id="end_time" name="end_time" required style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <small style="color: #718096; font-size: 0.85rem;">ℹ️ Must be after start time</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="duration_minutes">Duration (minutes)</label>
+                    <input type="number" id="duration_minutes" name="duration_minutes" placeholder="e.g., 60" min="1" required>
+                </div>
+
+                <h4 style="color: #667eea; margin: 2rem 0 1rem 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Questions</span>
+                    <button type="button" class="btn btn-primary" onclick="addQuestionField()" style="padding: 0.5rem 1rem; font-size: 0.9rem;">➕ Add Question</button>
+                </h4>
+                
+                <div id="questionsContainer">
+                    <!-- Question fields will be added here dynamically -->
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Create Test with Questions</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Question Modal -->
+    <div class="modal" id="viewQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Question Details</h3>
+                <span class="close-btn" onclick="closeViewQuestionModal()">✕</span>
+            </div>
+            <div id="questionDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        let questionCounter = 0;
+
+        // Add Question Field dynamically
+        function addQuestionField() {
+            questionCounter++;
+            const container = document.getElementById('questionsContainer');
+            
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-field-group';
+            questionDiv.id = `question_${questionCounter}`;
+            questionDiv.style.cssText = 'background: #f7fafc; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 2px solid #e2e8f0;';
+            
+            questionDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h5 style="color: #2d3748; margin: 0;">Question ${questionCounter}</h5>
+                    <button type="button" class="icon-btn delete" onclick="removeQuestionField(${questionCounter})" style="background: #f56565; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer;">🗑️ Remove</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Question Type</label>
+                    <select name="questions[${questionCounter}][type]" onchange="toggleQuestionTypeDynamic(${questionCounter})" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" required>
+                        <option value="">Select Type</option>
+                        <option value="TEXT">Textual Question</option>
+                        <option value="MCQ">Multiple Choice Question (MCQ)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Question Title</label>
+                    <input type="text" name="questions[${questionCounter}][title]" placeholder="Enter question title" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Question Description</label>
+                    <textarea name="questions[${questionCounter}][description]" placeholder="Enter detailed description" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; min-height: 80px;" required></textarea>
+                </div>
+                
+                <div id="mcq_options_${questionCounter}" style="display: none;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Option A</label>
+                            <input type="text" name="questions[${questionCounter}][option_a]" placeholder="Enter option A" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        </div>
+                        <div class="form-group">
+                            <label>Option B</label>
+                            <input type="text" name="questions[${questionCounter}][option_b]" placeholder="Enter option B" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        </div>
+                        <div class="form-group">
+                            <label>Option C</label>
+                            <input type="text" name="questions[${questionCounter}][option_c]" placeholder="Enter option C" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        </div>
+                        <div class="form-group">
+                            <label>Option D</label>
+                            <input type="text" name="questions[${questionCounter}][option_d]" placeholder="Enter option D" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Correct Answer</label>
+                        <select name="questions[${questionCounter}][correct_answer]" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                            <option value="">Select Correct Answer</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(questionDiv);
+        }
+
+        function removeQuestionField(id) {
+            const element = document.getElementById(`question_${id}`);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        function toggleQuestionTypeDynamic(id) {
+            const select = document.querySelector(`select[name="questions[${id}][type]"]`);
+            const mcqOptions = document.getElementById(`mcq_options_${id}`);
+            const mcqInputs = mcqOptions.querySelectorAll('input, select');
+            
+            if (select.value === 'MCQ') {
+                mcqOptions.style.display = 'block';
+                mcqInputs.forEach(input => input.required = true);
+            } else {
+                mcqOptions.style.display = 'none';
+                mcqInputs.forEach(input => {
+                    input.required = false;
+                    input.value = '';
+                });
+            }
+        }
+
+        // Toggle MCQ options based on question type
+        function toggleQuestionType() {
+            const questionType = document.getElementById('question_type').value;
+            const mcqOptions = document.getElementById('mcqOptions');
+            const mcqInputs = mcqOptions.querySelectorAll('input, select');
+            
+            if (questionType === 'MCQ') {
+                mcqOptions.style.display = 'block';
+                mcqInputs.forEach(input => input.required = true);
+            } else {
+                mcqOptions.style.display = 'none';
+                mcqInputs.forEach(input => {
+                    input.required = false;
+                    input.value = '';
+                });
+            }
+        }
+
+        // Add Test Modal
+        function openAddTestModal() {
+            document.getElementById('addTestModal').classList.add('active');
+            
+            // Update current server time display
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // Set default min time to now
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const nowString = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            document.getElementById('start_time').min = nowString;
+            document.getElementById('end_time').min = nowString;
+            
+            // Add first question field automatically
+            if (questionCounter === 0) {
+                addQuestionField();
+            }
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const timeElement = document.getElementById('currentServerTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        function closeAddTestModal() {
+            document.getElementById('addTestModal').classList.remove('active');
+            document.getElementById('addTestForm').reset();
+            document.getElementById('questionsContainer').innerHTML = '';
+            questionCounter = 0;
+        }
+
+        // Add Question Modal
+        function openAddQuestionModal() {
+            document.getElementById('addQuestionModal').classList.add('active');
+        }
+
+        function closeAddQuestionModal() {
+            document.getElementById('addQuestionModal').classList.remove('active');
+            document.getElementById('addQuestionForm').reset();
+            document.getElementById('mcqOptions').style.display = 'none';
+        }
+
+        // View Question Modal
+        function viewQuestion(questionId) {
+            const questions = {
+                {% for question in questions %}
+                {{ question.id }}: {
+                    title: "{{ question.title|escapejs }}",
+                    description: "{{ question.description|escapejs }}",
+                    type: "{{ question.question_type }}",
+                    {% if question.question_type == 'MCQ' %}
+                    optionA: "{{ question.option_a|escapejs }}",
+                    optionB: "{{ question.option_b|escapejs }}",
+                    optionC: "{{ question.option_c|escapejs }}",
+                    optionD: "{{ question.option_d|escapejs }}",
+                    correctAnswer: "{{ question.correct_answer }}",
+                    {% endif %}
+                    user: "{{ question.user.username }}",
+                    date: "{{ question.created_at|date:'M d, Y H:i' }}",
+                    answers: [
+                        {% for answer in question.answers.all %}
+                        {
+                            user: "{{ answer.user.username }}",
+                            text: "{{ answer.answer_text|escapejs }}",
+                            date: "{{ answer.created_at|date:'M d, Y H:i' }}"
+                        }{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    ]
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            };
+
+            const question = questions[questionId];
+            let html = `
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="color: #2d3748; font-size: 1.3rem; margin-bottom: 0.5rem;">${question.title}</h3>
+                    <div style="font-size: 0.85rem; color: #718096; margin-bottom: 1rem;">
+                        <strong>Type:</strong> ${question.type === 'MCQ' ? 'Multiple Choice' : 'Textual'} | 
+                        Posted by <strong>${question.user}</strong> on ${question.date}
+                    </div>
+                    <p style="color: #4a5568; line-height: 1.6;">${question.description}</p>
+                    
+                    ${question.type === 'MCQ' ? `
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+                            <strong style="color: #2d3748;">Options:</strong>
+                            <div style="margin-top: 0.75rem;">
+                                <div style="padding: 0.5rem; ${question.correctAnswer === 'A' ? 'background: #d4edda; border-left: 3px solid #28a745;' : ''} margin-bottom: 0.5rem; border-radius: 4px;">
+                                    <strong>A:</strong> ${question.optionA}
+                                </div>
+                                <div style="padding: 0.5rem; ${question.correctAnswer === 'B' ? 'background: #d4edda; border-left: 3px solid #28a745;' : ''} margin-bottom: 0.5rem; border-radius: 4px;">
+                                    <strong>B:</strong> ${question.optionB}
+                                </div>
+                                <div style="padding: 0.5rem; ${question.correctAnswer === 'C' ? 'background: #d4edda; border-left: 3px solid #28a745;' : ''} margin-bottom: 0.5rem; border-radius: 4px;">
+                                    <strong>C:</strong> ${question.optionC}
+                                </div>
+                                <div style="padding: 0.5rem; ${question.correctAnswer === 'D' ? 'background: #d4edda; border-left: 3px solid #28a745;' : ''} margin-bottom: 0.5rem; border-radius: 4px;">
+                                    <strong>D:</strong> ${question.optionD}
+                                </div>
+                            </div>
+                            <div style="margin-top: 1rem; color: #28a745; font-weight: 600;">
+                                ✓ Correct Answer: ${question.correctAnswer}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="answers-section">
+                    <div class="answers-header">💬 Answers (${question.answers.length})</div>
+            `;
+
+            if (question.answers.length > 0) {
+                question.answers.forEach(answer => {
+                    html += `
+                        <div class="answer-item">
+                            <div class="answer-user">👤 ${answer.user}</div>
+                            <div class="answer-text">${answer.text}</div>
+                            <div class="answer-date">${answer.date}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p style="text-align: center; color: #718096; padding: 1rem;">No answers yet.</p>';
+            }
+
+            html += '</div>';
+            document.getElementById('questionDetails').innerHTML = html;
+            document.getElementById('viewQuestionModal').classList.add('active');
+        }
+
+        function closeViewQuestionModal() {
+            document.getElementById('viewQuestionModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Auto-hide messages
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
